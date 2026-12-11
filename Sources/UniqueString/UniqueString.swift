@@ -136,8 +136,10 @@ extension UniqueString {
     /// The same view as `withUTF8`, typed as `Span`: what a caller that only
     /// indexes or iterates (rather than treating it as a `Collection`) needs.
     /// The span cannot escape the call.
-    public borrowing func withUTF8Span<R>(_ body: (Span<UInt8>) -> R) -> R {
-        withUTF8 { buffer in body(buffer.span) }
+    public borrowing func withUTF8Span<R, E: Error>(
+        _ body: (Span<UInt8>) throws(E) -> R
+    ) throws(E) -> R {
+        try withUTF8 { buffer throws(E) in try body(buffer.span) }
     }
 }
 
