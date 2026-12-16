@@ -82,6 +82,19 @@ extension UniqueString {
             self.init(storage: .large(array))
         }
     }
+
+    /// Creates a string from a compile-time literal.
+    ///
+    /// `UniqueString` cannot conform to `ExpressibleByStringLiteral` because
+    /// the literal protocols require `Copyable`; this initializer accepts a
+    /// literal explicitly and copies its bytes once.
+    public init(_ literal: StaticString) {
+        var result = UniqueString()
+        literal.withUTF8Buffer { buffer in
+            result._append(validUTF8: buffer)
+        }
+        self = result
+    }
 }
 
 // MARK: - Inspecting

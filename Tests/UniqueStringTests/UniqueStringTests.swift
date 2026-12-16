@@ -59,6 +59,30 @@ func shortASCII() {
     #expect(units == Array("hello".utf8))
 }
 
+@Test("Explicit literal initializer")
+func explicitLiteral() {
+    let short = UniqueString("hello")
+    let long = UniqueString("a literal longer than the inline capacity")
+    let shortUnits = codeUnits(short)
+    let longUnits = codeUnits(long)
+    #expect(shortUnits == Array("hello".utf8))
+    #expect(longUnits == Array("a literal longer than the inline capacity".utf8))
+}
+
+private enum StaticKey {
+    static let value = UniqueString("static key")
+}
+
+@Test("Static key can be borrowed")
+func staticKey() {
+    let count = borrowCount(StaticKey.value)
+    #expect(count == 10)
+}
+
+private func borrowCount(_ string: borrowing UniqueString) -> Int {
+    string.utf8Count
+}
+
 @Test("Short non-ASCII stays inline")
 func shortNonASCII() {
     let expected = Array("héllo".utf8)
