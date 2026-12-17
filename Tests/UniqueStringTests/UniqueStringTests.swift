@@ -11,10 +11,6 @@ private func hashValue(_ string: borrowing UniqueString) -> Int {
     return hasher.finalize()
 }
 
-private func decoded(_ string: borrowing UniqueString) -> String {
-    string.withUTF8 { String(decoding: $0, as: UTF8.self) }
-}
-
 private struct NonContiguousBytes: Collection {
     var storage: [UInt8]
 
@@ -144,9 +140,9 @@ func decodingRepairs() {
     ]
     for bytes in cases {
         let string = UniqueString(decoding: bytes)
-        let actual = decoded(string)
         let expected = String(decoding: bytes, as: UTF8.self)
-        #expect(actual == expected)
+        let equal = string == expected
+        #expect(equal)
     }
 }
 
@@ -166,9 +162,9 @@ func decodingFuzz() {
                 bytes.append(nextByte())
             }
             let string = UniqueString(decoding: bytes)
-            let actual = decoded(string)
             let expected = String(decoding: bytes, as: UTF8.self)
-            #expect(actual == expected)
+            let equal = string == expected
+            #expect(equal)
         }
     }
 }
@@ -199,8 +195,8 @@ func appendString() {
     var first = UniqueString(decoding: Array("héllo ".utf8))
     let second = UniqueString(decoding: Array("wörld".utf8))
     first.append(second)
-    let actual = decoded(first)
-    #expect(actual == "héllo wörld")
+    let equal = first == "héllo wörld"
+    #expect(equal)
 }
 
 @Test("Appending a scalar")
@@ -209,8 +205,8 @@ func appendScalar() {
     string.append(Unicode.Scalar("A"))
     string.append(Unicode.Scalar("é"))
     string.append(Unicode.Scalar("😀"))
-    let actual = decoded(string)
-    #expect(actual == "Aé😀")
+    let equal = string == "Aé😀"
+    #expect(equal)
 }
 
 @Test("Reserve capacity")
@@ -298,4 +294,35 @@ func equalityAndHashing() {
     #expect(!isSmall)
     #expect(equalGrown)
     #expect(hashGrown)
+}
+
+@Test("Comparison with String and StaticString")
+func stringComparisons() {
+    let string = UniqueString("hello")
+    let sameString: String = "hello"
+    let otherString: String = "hell"
+    let sameStatic: StaticString = "hello"
+    let otherStatic: StaticString = "hell"
+
+    let stringEqual = string == sameString
+    let stringEqualReverse = sameString == string
+    let stringDifferent = string == otherString
+    let stringDifferentReverse = otherString == string
+    let staticEqual = string == sameStatic
+    let staticEqualReverse = sameStatic == string
+    let staticDifferent = string == otherStatic
+    let staticDifferentReverse = otherStatic == string
+    let literalEqual = string == "hello"
+    let literalEqualReverse = "hello" == string
+
+    #expect(stringEqual)
+    #expect(stringEqualReverse)
+    #expect(!stringDifferent)
+    #expect(!stringDifferentReverse)
+    #expect(staticEqual)
+    #expect(staticEqualReverse)
+    #expect(!staticDifferent)
+    #expect(!staticDifferentReverse)
+    #expect(literalEqual)
+    #expect(literalEqualReverse)
 }

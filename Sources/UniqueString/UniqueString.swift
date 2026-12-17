@@ -278,6 +278,42 @@ extension UniqueString: Equatable {
     ) -> Bool {
         lhs.equals(rhs)
     }
+
+    public static func == (
+        lhs: borrowing UniqueString,
+        rhs: String
+    ) -> Bool {
+        lhs.withUTF8 { bytes in
+            rhs.utf8.elementsEqual(bytes)
+        }
+    }
+
+    public static func == (
+        lhs: String,
+        rhs: borrowing UniqueString
+    ) -> Bool {
+        rhs.withUTF8 { bytes in
+            lhs.utf8.elementsEqual(bytes)
+        }
+    }
+
+    public static func == (
+        lhs: borrowing UniqueString,
+        rhs: StaticString
+    ) -> Bool {
+        rhs.withUTF8Buffer { rhs in
+            lhs.withUTF8 { lhs in
+                lhs.elementsEqual(rhs)
+            }
+        }
+    }
+
+    public static func == (
+        lhs: StaticString,
+        rhs: borrowing UniqueString
+    ) -> Bool {
+        rhs == lhs
+    }
 }
 
 // The storage is uniquely owned and made of Sendable bits (words and
